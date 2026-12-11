@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>JodyLabs — Jody Jones · passghost</title>
+<meta name="description" content="JodyLabs is the lab of Jody Jones (passghost) — game designer at Boom Button and maker of Orbiq, WatchSwag watch faces, and a lot of weird little games. Pikeville, KY. 30 years in software." />
+<meta name="theme-color" content="#0a0806" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="JodyLabs — Jody Jones · passghost" />
+<meta property="og:description" content="The lab of Jody Jones (passghost) — Orbiq, WatchSwag faces, Righteous Pinball, and a drawer of weird little games." />
+<meta property="og:image" content="assets/rp_table.jpg" />
+<meta property="og:site_name" content="JodyLabs" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="JodyLabs — Jody Jones · passghost" />
+<meta name="twitter:description" content="Orbiq, WatchSwag faces, Righteous Pinball, and a drawer of weird little games." />
+<link rel="icon" type="image/png" href="JL1.png" />
+<style>
+  :root{
+    --bg:#0a0806;
+    --bg-2:#120e08;
+    --ink:#f6f1e7;
+    --muted:#a89b82;
+    --line:rgba(240,220,170,.10);
+    --gold:#d6b25c;
+    --gold-2:#f4d98b;
+    --gold-3:#a9843a;
+    --card:rgba(255,255,255,.028);
+    --card-2:rgba(244,217,139,.06);
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+  body{position:relative;min-height:100vh}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--gold);color:#1a1206}
+  code{font-family:var(--font-mono);font-size:.9em}
+
+  /* Fixed WebGL canvas behind everything */
+  #gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+  /* Static fallback poster (shown if WebGL fails or reduced motion) */
+  #poster{position:fixed;inset:0;z-index:0;display:none;background:
+      radial-gradient(120% 80% at 20% 10%, rgba(214,178,92,.22), transparent 60%),
+      radial-gradient(120% 80% at 90% 30%, rgba(244,217,139,.16), transparent 60%),
+      radial-gradient(120% 90% at 50% 100%, rgba(169,132,58,.14), transparent 60%),
+      #0a0806;}
+  #poster::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");opacity:.18;mix-blend-mode:overlay;pointer-events:none}
+  body.no-gl #poster{display:block}
+  body.no-gl #gl{display:none}
+
+  /* Grain overlay */
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.6s steps(5) infinite;will-change:background-position}
+  @keyframes grain{0%{background-position:0 0}25%{background-position:-40px 30px}50%{background-position:30px -20px}75%{background-position:-20px -40px}100%{background-position:40px 40px}}
+
+  /* Custom cursor */
+  .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;transform:translate(-50%,-50%);will-change:transform}
+  .cursor-dot{width:6px;height:6px;background:var(--gold)}
+  .cursor-ring{width:34px;height:34px;border:1px solid rgba(214,178,92,.55);transition:width .25s var(--ease),height .25s var(--ease),border-color .25s var(--ease),background .25s var(--ease)}
+  .cursor-ring.is-active{width:64px;height:64px;background:rgba(214,178,92,.08);border-color:var(--gold)}
+  @media (hover:none){.cursor-dot,.cursor-ring{display:none}}
+
+
+  /* Polish pass */
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  h1.headline,h2.title,.spot h3{text-wrap:balance}
+  .hero p.lede,.section-sub,.spot .txt p{text-wrap:pretty}
+  :focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:6px}
+  .btn:active,.nav-cta:active{transform:scale(.98)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain{animation:none}}
+
+  /* Layout */
+  main{position:relative;z-index:2}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* Nav */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);background:linear-gradient(180deg,rgba(10,8,6,.6),rgba(10,8,6,.15));border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.02em}
+  /* JodyLabs emblem — gold-foil "Jodylabs" on a black square.
+     It's a square mark, so present it as a crisp square (not a cropped
+     circle) and let the black tile blend into the page. */
+  .emblem{display:block;object-fit:cover;border-radius:5px;filter:drop-shadow(0 0 10px rgba(214,178,92,.28))}
+  .brand .emblem{width:30px;height:30px}
+  .hero-emblem{width:min(196px,40vw);aspect-ratio:1;margin:0 auto 30px;position:relative;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(214,178,92,.12),0 0 28px rgba(214,178,92,.22)}
+  .hero-emblem::after{content:"";position:absolute;inset:-16%;border-radius:22px;background:radial-gradient(circle,rgba(214,178,92,.22),transparent 60%);z-index:-1;filter:blur(8px)}
+  .foot .emblem{width:24px;height:24px}
+  .nav-links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .nav-links a{position:relative;padding:6px 2px;transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .nav-links a:hover::after{transform:scaleX(1)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+  .nav-cta:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
+  @media (max-width:760px){.nav-links{display:none}}
+
+  /* Hero */
+  .hero{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:96px 0 8vh;position:relative}
+  .hero .wrap{width:100%;max-width:920px;text-align:center}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
+  .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+  h1.headline{font-size:clamp(46px,8.4vw,120px);line-height:.95;letter-spacing:-.03em;font-weight:600;margin:0 0 26px;
+    text-shadow:
+      0 1px 0 rgba(214,178,92,.55),
+      0 2px 0 rgba(169,132,58,.45),
+      0 3px 0 rgba(120,90,40,.35),
+      0 4px 1px rgba(0,0,0,.45),
+      0 6px 8px rgba(0,0,0,.5),
+      0 10px 24px rgba(0,0,0,.55)}
+  h1.headline .grad{background:linear-gradient(100deg,var(--gold) 0%,var(--gold-2) 55%,var(--gold-3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lede{font-size:clamp(16px,1.5vw,20px);line-height:1.6;color:var(--muted);max-width:54ch;margin:0 auto 36px}
+  .hero p.lede b{color:var(--ink);font-weight:600}
+  .hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-size:15px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:transform .25s var(--ease),background .25s,border-color .25s,box-shadow .25s;user-select:none}
+  .btn.primary{background:var(--ink);color:#14100a;box-shadow:0 8px 30px rgba(214,178,92,.2)}
+  .btn.primary:hover{box-shadow:0 12px 40px rgba(214,178,92,.34)}
+  .btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
+  .btn .arrow{transition:transform .25s var(--ease)}
+  .btn:hover .arrow{transform:translateX(4px)}
+  .scroll-hint{position:absolute;right:28px;bottom:26px;display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .scroll-hint .line{width:1px;height:42px;background:linear-gradient(180deg,var(--gold),transparent);animation:drop 1.8s ease-in-out infinite}
+  @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* Section shells */
+  section{position:relative;padding:14vh 0}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+  .eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .eyebrow .num{font-family:var(--font-mono);color:var(--muted);letter-spacing:.05em}
+  h2.title{font-size:clamp(32px,5vw,64px);line-height:1.02;letter-spacing:-.025em;font-weight:600;margin:0;max-width:20ch}
+  .section-sub{color:var(--muted);max-width:46ch;line-height:1.6;margin:0}
+
+  /* Reveal */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}
+  .reveal.d2{transition-delay:.16s}
+  .reveal.d3{transition-delay:.24s}
+  .reveal.d4{transition-delay:.32s}
+
+  /* Project spotlight (Orbiq) */
+  .spot{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:34px;background:linear-gradient(180deg,rgba(214,178,92,.05),rgba(255,255,255,.02));overflow:hidden}
+  .spot .txt .k{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .spot h3{font-size:clamp(26px,3.4vw,44px);margin:0 0 16px;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+  .spot .txt p{color:var(--muted);margin:0 0 14px;line-height:1.6}
+  .spot .txt .lead{color:var(--ink);font-size:17px}
+  .spot .meta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 26px}
+  .chip{font-family:var(--font-mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .spot .media{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+  .spot .media img{display:block;width:100%;height:auto}
+  .spot .media .cap{position:absolute;left:12px;bottom:10px;font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.1em}
+  @media (max-width:900px){.spot{grid-template-columns:1fr;gap:26px}}
+
+  /* ---- Righteous Pinball feature ---- */
+  .rp{display:grid;grid-template-columns:1.12fr 1fr;gap:40px;align-items:start;border:1px solid var(--line);border-radius:24px;padding:34px;background:linear-gradient(180deg,rgba(214,178,92,.05),rgba(255,255,255,.02));overflow:hidden}
+  .rp .txt .k{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .rp h3{font-size:clamp(26px,3.4vw,44px);margin:0 0 16px;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+  .rp .txt p{color:var(--muted);margin:0 0 14px;line-height:1.6;text-wrap:pretty}
+  .rp .txt .lead{color:var(--ink);font-size:17px}
+  .rp .meta{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 26px}
+  .rp .media{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rp .media figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+  .rp .media img{display:block;width:100%;height:100%;object-fit:cover;min-height:150px}
+  .rp .media figcaption{position:absolute;left:10px;bottom:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.72);text-shadow:0 1px 8px #000}
+  /* The Ladder */
+  .ladder{margin:30px 0 6px;border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:rgba(0,0,0,.32)}
+  .ladder .lh{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .ladder .run{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+  .ladder .run:first-of-type{border-top:none}
+  .ladder .run .rung{font-family:var(--font-mono);color:var(--gold);font-size:13px;min-width:74px}
+  .ladder .run .desc{color:var(--ink);font-size:15px}
+  .ladder .run .desc small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  /* fund split */
+  .split{display:flex;height:12px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:18px 0 8px}
+  .split .a{flex:0 0 50%;background:linear-gradient(90deg,#8b5cf6,#6366f1)}
+  .split .b{flex:0 0 50%;background:linear-gradient(90deg,#d6b25c,#8b6c4b)}
+  .split-legend{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .rp-actions{display:flex;gap:12px;flex-wrap:wrap}
+  @media (max-width:900px){.rp{grid-template-columns:1fr;gap:26px}}
+  /* In-game gallery strip */
+  .gallery{margin:24px 0 4px;border:1px solid var(--line);border-radius:24px;padding:30px 28px 34px;background:radial-gradient(120% 140% at 50% 0%, rgba(214,178,92,.07), rgba(0,0,0,.3) 60%);overflow:hidden}
+  .gallery-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+  .gallery-head .g-num{font-family:var(--font-mono);font-size:13px;color:var(--gold);letter-spacing:.14em}
+  .gallery-head .g-title{margin:0;font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+  .gallery-head .g-sub{margin:0 0 2px;color:var(--muted);font-size:14px;max-width:52ch;line-height:1.55}
+  .gallery-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:720px}
+  .g-shot{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:9/13;transition:transform .4s var(--ease),border-color .4s,box-shadow .4s}
+  .g-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(1.02);transition:transform .6s var(--ease)}
+  .g-shot:hover{transform:translateY(-5px);border-color:rgba(214,178,92,.5);box-shadow:0 20px 46px rgba(0,0,0,.5)}
+  .g-shot:hover img{transform:scale(1.045)}
+  .g-shot figcaption{position:absolute;left:10px;bottom:9px;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:rgba(255,255,255,.8);text-shadow:0 1px 10px #000,0 0 4px #000;background:linear-gradient(90deg,rgba(0,0,0,.6),transparent 85%);padding:2px 8px 2px 2px}
+  .roof-row{margin-top:26px;display:grid;grid-template-columns:1fr 1.1fr;gap:26px;align-items:center;border-top:1px solid var(--line);padding-top:24px}
+  .roof-cap .rk{font-family:var(--font-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .roof-cap p{color:var(--muted);margin:0;line-height:1.6;font-size:15px}
+  .roof-media{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .roof-media figure{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative;aspect-ratio:4/3}
+  .roof-media img{display:block;width:100%;height:100%;object-fit:cover}
+  .roof-media figcaption{position:absolute;left:9px;bottom:7px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;color:rgba(255,255,255,.72);text-shadow:0 1px 8px #000}
+  @media (max-width:900px){.roof-row{grid-template-columns:1fr}}
+
+  /* ---- Flashdie (3D D20) ---- */
+  .fd{display:grid;grid-template-columns:1fr;gap:30px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:clamp(28px,5vw,56px);background:linear-gradient(180deg,rgba(214,178,92,.05),rgba(255,255,255,.02));overflow:hidden}
+  .fd .stage{width:min(52vw,460px);aspect-ratio:1/1;margin:0 auto;position:relative}
+  .fd .stage::before{content:"";position:absolute;width:70%;aspect-ratio:1/1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(214,178,92,.20),transparent 66%);filter:blur(12px);z-index:-1}
+  .fd .stage::after{content:"";position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:52%;height:14%;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.5),transparent 72%);filter:blur(3px);z-index:-1}
+  .fd .canvas-wrap{position:relative;width:100%;height:100%}
+  .fd canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .fd .txt{display:flex;justify-content:center}
+  @media (max-width:900px){
+    .fd{gap:24px;padding:24px}
+    .fd .stage{width:min(80vw,380px)}
+  }
+
+  /* Watch face grid — present each face the way it actually lives:
+     on a round dial with a metal bezel, not a raw square. */
+  .faces{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .face{position:relative;margin:0;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:20px;background:radial-gradient(120% 120% at 30% 20%, rgba(244,217,139,.06), rgba(0,0,0,.4) 70%);border:1px solid var(--line);transition:transform .4s var(--ease),border-color .4s,background .4s}
+  .face:hover{border-color:rgba(214,178,92,.45);transform:translateY(-5px);background:radial-gradient(120% 120% at 30% 20%, rgba(244,217,139,.1), rgba(0,0,0,.4) 72%)}
+  /* the bezel: a thin metallic ring holding the round dial */
+  .face .bezel{width:88%;height:88%;border-radius:50%;padding:6px;background:conic-gradient(from 210deg,#f4d98b,#8b6c4b 22%,#3a2f1c 40%,#d6b25c 58%,#6b5530 78%,#f4d98b);box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 0 6px rgba(0,0,0,.6);transition:box-shadow .4s}
+  .face:hover .bezel{box-shadow:0 16px 44px rgba(0,0,0,.65), 0 0 26px rgba(214,178,92,.28), inset 0 0 6px rgba(0,0,0,.6)}
+  .face .dial{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#000;display:block}
+  .face img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .face .label{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .face .label small{display:block;font-family:var(--font-mono);font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.08em;margin-top:3px}
+  .face .badge{position:absolute;right:12px;top:12px;z-index:2;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#14100a;background:var(--gold);border-radius:999px;padding:4px 9px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  @media (max-width:900px){.faces{grid-template-columns:repeat(2,1fr)}}
+
+  /* Work index */
+  .work-list{display:flex;flex-direction:column;gap:2px}
+  .work-row{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:18px;padding:24px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .3s,padding .3s}
+  .work-row:first-child{border-top:1px solid var(--line)}
+  .work-row:hover{background:linear-gradient(90deg,rgba(214,178,92,.06),transparent 60%);padding-left:20px}
+  .work-row .idx{font-family:var(--font-mono);color:var(--muted);font-size:13px}
+  .work-row .name{font-size:clamp(19px,2.2vw,28px);font-weight:500;letter-spacing:-.01em}
+  .work-row .name .tag{font-family:var(--font-mono);font-size:11px;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin-left:12px;letter-spacing:.08em;vertical-align:middle}
+  .work-row .cat{color:var(--muted);font-size:14px}
+  .work-row .go{opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .3s;color:var(--gold)}
+  .work-row:hover .go{opacity:1;transform:none}
+  @media (max-width:760px){.work-row{grid-template-columns:40px 1fr}.work-row .cat,.work-row .go{display:none}}
+
+  /* About */
+  .about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:start}
+  .about .big{font-size:clamp(22px,3vw,34px);line-height:1.32;letter-spacing:-.01em;font-weight:400;margin:0 0 22px}
+  .about .big em{font-style:normal;background:linear-gradient(100deg,var(--gold),var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .about .sub{color:var(--muted);max-width:56ch;margin:0 0 26px;line-height:1.65;font-size:16px}
+  .about .links{display:flex;gap:10px;flex-wrap:wrap}
+  .about .links a{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;transition:background .2s,border-color .2s}
+  .about .links a:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
+  .fact-card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:28px}
+  .fact{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .fact:last-child{border-bottom:none}
+  .fact .k{color:var(--muted);font-size:13px}
+  .fact .v{font-size:15px;font-weight:500;text-align:right}
+  .fact .v.mono{font-family:var(--font-mono);color:var(--gold);font-size:13px}
+  @media (max-width:900px){.about-grid{grid-template-columns:1fr;gap:30px}}
+
+  /* Notes / claim */
+  .notes-card{border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(214,178,92,.06),rgba(255,255,255,.02));padding:40px;position:relative;overflow:hidden}
+  .notes-card .tape{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);width:120px;height:26px;background:rgba(244,217,139,.32);border:1px dashed rgba(255,255,255,.25);border-radius:2px}
+  .notes-card .claim{font-size:clamp(26px,3.6vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 16px}
+  .notes-card .punch{color:var(--muted);font-size:16px;max-width:54ch;margin:0;line-height:1.65}
+  .notes-card .stamp{position:absolute;right:24px;bottom:24px;font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--muted);border:1px solid var(--line);padding:8px 12px;border-radius:6px;transform:rotate(-4deg)}
+
+  /* Contact / CTA */
+  .cta{text-align:center}
+  .cta .big{font-size:clamp(44px,8vw,112px);font-weight:600;letter-spacing:-.03em;line-height:.98;margin:0 0 26px}
+  .cta .big span{background:linear-gradient(100deg,var(--gold),var(--gold-2),var(--gold-3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cta .lede{color:var(--muted);max-width:52ch;margin:0 auto 34px;line-height:1.6}
+  .cta .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .email-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:var(--font-mono);font-size:14px;color:var(--ink);cursor:pointer;transition:background .25s,border-color .25s}
+  .email-pill:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
+
+  /* Footer */
+  footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:40px 0 56px;margin-top:8vh;background:linear-gradient(180deg,transparent,rgba(0,0,0,.32))}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .foot .l{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+  .foot .r{display:flex;gap:22px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+  .foot .r a:hover{color:var(--ink)}
+  .colophon{margin-top:22px;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .grain,.kicker .dot,.scroll-hint .line{animation:none !important}
+    .reveal{opacity:1 !important;transform:none !important;transition:none !important}
+    .card,.btn,.work-row,.nav-cta,.email-pill,.cursor-ring,.face{transition:none !important}
+  }
+  /* Mobile tweaks */
+  @media (max-width:760px){
+    .scroll-hint{display:none}
+    .hero{padding:88px 0 6vh}
+    section{padding:10vh 0}
+    .notes-card{padding:30px 24px}
+  }
+</style>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="poster" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" data-magnetic>
+      <img class="emblem" src="JL1.png" alt="JodyLabs emblem" width="32" height="32" />
+      <span>Jody&nbsp;Labs</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#orbiq">Orbiq</a>
+      <a href="#faces">Watch faces</a>
+      <a href="#pinball">Pinball</a>
+      <a href="#flashdie">Flashdie</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="nav-cta" href="https://orbiq.surge.sh" target="_blank" rel="noopener" data-magnetic>Try Orbiq <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="wrap">
+        <img class="hero-emblem reveal in" src="JL1.png" alt="The JodyLabs emblem — gold-foil Jodylabs script" width="186" height="186" />
+        <div class="kicker reveal in d1"><span class="dot"></span> JodyLabs · Interactive R&amp;D · Pikeville, KY</div>
+        <h1 class="headline reveal in d1">The lab where<br/><span class="grad">Jody builds things.</span></h1>
+        <p class="lede reveal in d2"><b>Jody Jones</b> — game designer at Boom Button, <code>passghost</code> online, 30 years in software. Orbiq, watch faces, and a drawer full of weird little games. This is where it all lives.</p>
+        <div class="hero-actions reveal in d3">
+          <a class="btn primary" href="https://orbiq.surge.sh" target="_blank" rel="noopener" data-magnetic>Try Orbiq — it's free <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="btn ghost" href="#work" data-magnetic>See the work <span class="arrow" aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span class="line"></span> Scroll</div>
+    </section>
+
+    <!-- ORBIQ SPOTLIGHT -->
+    <section id="orbiq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal"><span class="num">01</span> The flagship</div>
+            <h2 class="title reveal d1">Orbiq — the launcher your desktop's been dreaming of.</h2>
+          </div>
+          <p class="section-sub reveal d2">A beautiful, vanishing portal to your most-used files. Summon your workspace with one hotkey. Not a dock. Not a widget. Something better.</p>
+        </div>
+        <div class="spot reveal">
+          <div class="txt">
+            <div class="k">Orbiq · v1.8 · Windows 10/11</div>
+            <h3>One hotkey. Your whole world, orbiting in.</h3>
+            <p class="lead">Orbiq is a 3D orbit-ring launcher — pin your apps, files, and collections onto a glowing ring that blooms out of the cursor, then vanishes when you're done.</p>
+            <p>Productivity meets elegance. Multiple collections, auto-start, a theme for every mood — and it's free. The Pro version is for people who want to help keep it going.</p>
+            <div class="meta">
+              <span class="chip">Free · Windows</span>
+              <span class="chip">146 MB</span>
+              <span class="chip">v1.8</span>
+              <span class="chip">SHA-256 verified</span>
+            </div>
+            <a class="btn primary" href="https://orbiq.surge.sh" target="_blank" rel="noopener" data-magnetic>Download Orbiq — Free <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <div class="media">
+            <img src="assets/orbiq.gif" alt="Orbiq orbit-ring launcher in 3D" width="800" height="450" loading="lazy" decoding="async" />
+            <span class="cap">ORBIQ · LIVE 3D PREVIEW</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATCH FACES -->
+    <section id="faces">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal"><span class="num">02</span> WatchSwag</div>
+            <h2 class="title reveal d1">Watch faces for people who look at their wrist more than their phone.</h2>
+          </div>
+          <p class="section-sub reveal d2">A small catalog of animated faces — Iciee in two flavors, a skull, and blood. Each one ships to your watch; the full set lives on WatchSwag.</p>
+        </div>
+        <div class="faces">
+          <figure class="face reveal">
+            <div class="bezel"><div class="dial"><img src="assets/iciee_blue.gif" alt="Iciee blue watch face" loading="lazy" decoding="async" /></div></div>
+            <span class="label">Iciee <small>blue · animated</small></span>
+          </figure>
+          <figure class="face reveal d1">
+            <div class="bezel"><div class="dial"><img src="assets/iciee_mocha.gif" alt="Iciee mocha watch face" loading="lazy" decoding="async" /></div></div>
+            <span class="label">Iciee <small>mocha · animated</small></span>
+          </figure>
+          <figure class="face reveal d2">
+            <div class="bezel"><div class="dial"><img src="assets/skull.gif" alt="Skull watch face" loading="lazy" decoding="async" /></div></div>
+            <span class="label">Skull <small>animated</small></span>
+          </figure>
+          <figure class="face reveal d3">
+            <div class="bezel"><div class="dial"><img src="assets/blood.gif" alt="Blood watch face" loading="lazy" decoding="async" /></div></div>
+            <span class="label">Blood <small>animated</small></span>
+            <span class="badge">Fan favorite</span>
+          </figure>
+        </div>
+        <div style="margin-top:30px" class="reveal">
+          <a class="btn ghost" href="https://jodylabswatchswag.surge.sh" target="_blank" rel="noopener" data-magnetic>Browse the full WatchSwag catalog <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHTEOUS PINBALL -->
+    <section id="pinball">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal"><span class="num">03</span> The hand-built game</div>
+            <h2 class="title reveal d1">Righteous Pinball — a pinball machine I built to fix a roof.</h2>
+          </div>
+          <p class="section-sub reveal d2">Not a demo. A real, hand-coded pinball table — full physics, flippers, spinners, poppers, light bars in 17 colors — plus the editor I used to build it, and a high-score ladder that pays for something.</p>
+        </div>
+        <div class="rp reveal">
+          <div class="txt">
+            <div class="k">Righteous Pinball · Canvas + hand-built physics · Browser + Windows</div>
+            <h3>Every ball has a job.</h3>
+            <p class="lead">A full pinball table built from scratch — the playfield, the physics, the editor, and the ladder. Every collider is placed by hand: flippers, spinners, poppers, and light bars in 17 colors. No engine, no demo mode. Real pins, real flippers, real drain.</p>
+            <p>The stained-glass field is the first of a run — three months, one goal, and a roof that needed fixing before the next table could be built.</p>
+            <div class="meta">
+              <span class="chip">Hand-built table</span>
+              <span class="chip">Table editor</span>
+              <span class="chip">Top-10 ladder</span>
+              <span class="chip">Crowd-funded</span>
+            </div>
+            <div class="rp-actions">
+              <a class="btn primary" href="https://righteouspinball.surge.sh" target="_blank" rel="noopener" data-magnetic>Play Righteous Pinball <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+          <div class="media">
+            <figure>
+              <img src="assets/rp_start.jpg" alt="The Righteous Pinball start screen — title, dove emblem, keyboard controls, and BEGIN button" loading="lazy" decoding="async" />
+              <figcaption>THE START · RIGHTEOUS PINBALL</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/rp_table.jpg" alt="The full Righteous Pinball playfield — a stained-glass table with a glowing cross, blue neon walls, and two flippers" loading="lazy" decoding="async" />
+              <figcaption>THE FIELD · STAINED GLASS</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="roof-row reveal d2">
+          <div class="roof-cap">
+            <div class="rk">THE WHY</div>
+            <p>The table funds the roof. Half of every dollar goes to PUMC (People in Need) — meals, school supplies, and help for families in crisis. The rest sheathes the roof and builds the next table.</p>
+          </div>
+          <div class="roof-media">
+            <figure>
+              <img src="assets/rp_roof1.jpg" alt="The roof Jody is rebuilding — the reason for the Righteous Pinball crowd effort" loading="lazy" decoding="async" />
+              <figcaption>THE GOAL · THE ROOF</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/rp_roof2.jpg" alt="Jody sheathing the roof — the next-table fund at work" loading="lazy" decoding="async" />
+              <figcaption>NEXT TABLE · IN PROGRESS</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="ladder reveal d1">
+          <div class="lh">The ladder — where the money actually goes</div>
+          <div class="run"><span class="rung">Goal</span><span class="desc">Build the next table<small>$25,000 · three-month crowd effort · live now</small></span></div>
+          <div class="run"><span class="rung">50 / 50</span><span class="desc">Half of every dollar funds PUMC (People in Need) — meals, school supplies, and help for families in crisis<small>The rest covers the roof and the next table</small></span></div>
+          <div class="run"><span class="rung">Top 10</span><span class="desc">The high-score ladder, in order of the best run — climb it, get your name in, and the table gets closer to finished<small>Play · Ladder · About</small></span></div>
+        </div>
+
+        <div class="reveal d2" style="margin-top:8px">
+          <div class="split" aria-hidden="true"><span class="a"></span><span class="b"></span></div>
+          <div class="split-legend"><span>50% → PUMC (People in Need)</span><span>50% → the roof + the next table</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHDIE — 3D D20 roller -->
+    <section id="flashdie">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal"><span class="num">04</span> Flashdie</div>
+            <h2 class="title reveal d1">A twenty-sided die that rolls in your browser.</h2>
+          </div>
+          <p class="section-sub reveal d2">A real 3D D20 — spin it, roll it, and dress it up in one of twenty-four material skins. Then hand it to the table and let the roll decide.</p>
+        </div>
+        <div class="fd reveal">
+          <div class="stage" aria-hidden="true">
+            <div class="canvas-wrap">
+              <canvas id="d20Canvas" width="440" height="440"></canvas>
+            </div>
+          </div>
+          <div class="txt">
+            <div style="margin-top:4px" class="rp-actions">
+              <a class="btn primary" href="https://flashdie.surge.sh" target="_blank" rel="noopener" data-magnetic>Open Flashdie <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORK INDEX -->
+    <section id="work">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow reveal"><span class="num">05</span> The rest of the lab</div>
+            <h2 class="title reveal d1">Games, tools, and experiments.</h2>
+          </div>
+          <p class="section-sub reveal d2">Everything else I've shipped — from MMORPGs to a museum of 404 pages to a memory archive. One person, a lot of rooms.</p>
+        </div>
+        <div class="work-list">
+          <a class="work-row reveal" href="https://passghost.itch.io/" target="_blank" rel="noopener">
+            <span class="idx">01</span>
+            <span class="name">Games on itch.io <span class="tag">play free</span></span>
+            <span class="cat">IGGMMORPG · DopeRing · Double X 10 · Buddy · Emote Viper</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d1" href="https://jodylabswatches.surge.sh" target="_blank" rel="noopener">
+            <span class="idx">02</span>
+            <span class="name">Watch faces</span>
+            <span class="cat">The full catalog — Iciee, LabyMaze, Pinball, and more</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d2" href="https://aboutjody.surge.sh" target="_blank" rel="noopener">
+            <span class="idx">03</span>
+            <span class="name">About Jody</span>
+            <span class="cat">Assembling memories — 282 and counting, hover to pause</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d3" href="https://jdwall.surge.sh" target="_blank" rel="noopener">
+            <span class="idx">04</span>
+            <span class="name">JD Wall</span>
+            <span class="cat">The wall of things I'm into</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d4" href="https://github.com/passghost" target="_blank" rel="noopener">
+            <span class="idx">05</span>
+            <span class="name">Source on GitHub</span>
+            <span class="cat">OrbiqWebsite · Peeks · jodylabs · and the rest</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d4" href="https://sanguine-privacy.surge.sh" target="_blank" rel="noopener">
+            <span class="idx">06</span>
+            <span class="name">Privacy &amp; the fine print</span>
+            <span class="cat">Sanguine Privacy · ICH · terms &amp; license</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a class="work-row reveal d4" href="https://flashdie.surge.sh" target="_blank" rel="noopener">
+            <span class="idx">07</span>
+            <span class="name">Flashdie <span class="tag">D20</span></span>
+            <span class="cat">3D D20 roller — 24 skins, spin &amp; freeze</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="wrap about-grid">
+        <div class="about">
+          <div class="eyebrow reveal"><span class="num">06</span> About</div>
+          <p class="big reveal d1">I'm <em>Jody Jones</em> — <em>passghost</em> online. Game designer at <em>Boom Button</em>, 30 years in software, living remote in <em>Pikeville, Kentucky</em>.</p>
+          <p class="sub reveal d2">My problem is usually connection. I live pretty remote, so it's hard to find people with similar goals — which is why half my life is spent building things and posting them online. Orbiq is the product. Watch faces are the hobby that got out of hand. The games are the ones I'd play if I were nobody. JodyLabs is the room where all of it sits under one roof.</p>
+          <div class="links reveal d3">
+            <a href="https://www.linkedin.com/in/jody-jones-128a53198/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://passghost.itch.io/" target="_blank" rel="noopener">itch.io</a>
+            <a href="https://github.com/passghost" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.facebook.com/jody.j.jones.9" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+        <aside class="fact-card reveal d2">
+          <div class="fact"><span class="k">Name</span><span class="v">Jody Jones</span></div>
+          <div class="fact"><span class="k">Handle</span><span class="v mono">passghost</span></div>
+          <div class="fact"><span class="k">Role</span><span class="v">Game Designer · Boom Button</span></div>
+          <div class="fact"><span class="k">Base</span><span class="v">Pikeville, KY · remote</span></div>
+          <div class="fact"><span class="k">Craft</span><span class="v">30 yrs in software</span></div>
+          <div class="fact"><span class="k">Signature</span><span class="v">Orbiq · WatchSwag</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- NOTES / CLAIM -->
+    <section id="notes">
+      <div class="wrap">
+        <div class="notes-card reveal">
+          <div class="tape" aria-hidden="true"></div>
+          <p class="claim">The best website on the fuckin' planet.</p>
+          <p class="punch">If it's not, we'll fix it. That's the whole contract. I don't ship "good enough" — I ship the version that makes the person reading it stop scrolling, look up, and tell someone else.</p>
+          <span class="stamp">JL · 2026 · v2.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="cta">
+      <div class="wrap">
+        <h2 class="big reveal">Let's build<br/><span>something weird.</span></h2>
+        <p class="lede reveal d1">A game idea, a launcher feature, a watch face, or a 3D site that should exist? I'm easy to reach — remote, so I answer from anywhere.</p>
+        <div class="actions reveal d2">
+          <a class="btn primary" href="mailto:pass6host@gmail.com" data-magnetic>pass6host@gmail.com <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="email-pill" href="mailto:pass6host@gmail.com" data-magnetic>Copy address</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="l"><img class="emblem" src="JL1.png" alt="JodyLabs emblem" width="26" height="26" /> JodyLabs — the lab of Jody Jones (passghost)</div>
+      <div class="r">
+        <a href="#orbiq">Orbiq</a>
+        <a href="#faces">Watch faces</a>
+        <a href="#pinball">Pinball</a>
+        <a href="#work">Work</a>
+        <a href="https://github.com/passghost" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:pass6host@gmail.com">Email</a>
+      </div>
+    </div>
+    <div class="wrap colophon">Built with vanilla WebGL + Three.js · No framework · Ships a static fallback · © 2026 JodyLabs</div>
+  </footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+/* ============================================================
+   JodyLabs — 3D hero + shader background (gold-foil palette)
+   - Iridescent geometric hero (icosahedron) with a custom GLSL
+     iridescence shader, tilts with the pointer, spins slowly.
+   - Full-screen background: fluid iridescent noise + grain,
+     cursor-reactive.
+   - Pauses when the hero is off-screen; caps DPR at 2.
+   - Falls back to a static poster on WebGL failure or reduced motion.
+   ============================================================ */
+
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+
+function enableFallback(msg){
+  document.body.classList.add('no-gl');
+  console.info('[JodyLabs] 3D disabled:', msg);
+}
+
+/* Custom cursor (fine pointers only) */
+const dot = document.querySelector('.cursor-dot');
+const ring = document.querySelector('.cursor-ring');
+if (dot && ring && !isCoarse && !prefersReduced){
+  let tx = innerWidth/2, ty = innerHeight/2, rx = tx, ry = ty, running = false, last = 0;
+  function tick(now){
+    const dt = Math.min((now - last) / 16.667 || 1, 3); last = now;
+    const k = 1 - Math.pow(1 - 0.18, dt);
+    rx += (tx - rx) * k;
+    ry += (ty - ry) * k;
+    dot.style.transform = `translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;
+    if (Math.abs(tx-rx) + Math.abs(ty-ry) > 0.1) requestAnimationFrame(tick);
+    else running = false;
+  }
+  addEventListener('pointermove', (e)=>{
+    tx = e.clientX; ty = e.clientY;
+    if (!running){ running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }, {passive:true});
+  document.querySelectorAll('a,button,[data-magnetic]').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>ring.classList.add('is-active'));
+    el.addEventListener('mouseleave', ()=>ring.classList.remove('is-active'));
+  });
+}
+
+/* Magnetic buttons */
+if (!isCoarse && !prefersReduced){
+  document.querySelectorAll('[data-magnetic]').forEach(el=>{
+    el.addEventListener('pointermove', (e)=>{
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width/2)) * 0.18;
+      const y = (e.clientY - (r.top + r.height/2)) * 0.28;
+      el.style.transform = `translate(${x}px,${y}px)`;
+    });
+    el.addEventListener('pointerleave', ()=>{ el.style.transform=''; });
+  });
+}
+
+/* Reveal on scroll */
+{
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+}
+
+/* ============================================================
+   Three.js scene
+   ============================================================ */
+let booted = false;
+try {
+  const THREE = await import('three');
+  if (prefersReduced){ enableFallback('prefers-reduced-motion'); }
+  else { bootScene(THREE); booted = true; }
+} catch (err){
+  console.warn('[JodyLabs] three.js import failed', err);
+  enableFallback('import failed');
+}
+
+function bootScene(THREE){
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isCoarse ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x0a0806, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 6);
+
+  /* Lights (for any standard materials) */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  /* ---- Background: liquid-gold filament field ---- */
+  const bgGroup = new THREE.Group();
+  scene.add(bgGroup);
+  const bgUniforms = {
+    uTime:{value:0},
+    uMouse:{value:new THREE.Vector2(0,0)},
+    uRes:{value:new THREE.Vector2(innerWidth, innerHeight)},
+  };
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: bgUniforms,
+    vertexShader:/* glsl */`
+      varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }
+    `,
+    fragmentShader:/* glsl */`
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform vec2 uMouse;
+      uniform vec2 uRes;
+      float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float noise(vec2 p){
+        vec2 i=floor(p), f=fract(p);
+        float a=hash(i), b=hash(i+vec2(1,0)), c=hash(i+vec2(0,1)), d=hash(i+vec2(1,1));
+        vec2 u=f*f*(3.0-2.0*f);
+        return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+      }
+      float fbm(vec2 p){ float v=0.0,a=0.5; mat2 r=mat2(0.8,-0.6,0.6,0.8); for(int i=0;i<4;i++){ v+=a*noise(p); p=r*p*2.03+7.1; a*=0.5; } return v; }
+      float field(vec2 p, float t){
+        vec2 q = vec2(fbm(p+vec2(0.0,t)), fbm(p+vec2(5.2,-t*0.8)));
+        return fbm(p*1.2 + 2.4*q + vec2(t*0.5,0.0));
+      }
+      void main(){
+        vec2 uv = vUv;
+        vec2 p = (uv-0.5)*vec2(uRes.x/uRes.y,1.0)*1.6;
+        float t = uTime*0.06;
+        // Pointer pushes the liquid like a finger through oil.
+        vec2 m = uMouse*vec2(uRes.x/uRes.y,1.0)*0.8;
+        vec2 d = p - m;
+        float r = length(d);
+        p += normalize(d+1e-4)*0.22*exp(-r*2.2)*sin(r*9.0-uTime*1.6);
+        float f = field(p,t);
+        // Liquid-metal filaments: glowing iso-lines of the flow field.
+        float lines = f*14.0;
+        float w = 0.03;
+        float fil = 1.0 - smoothstep(0.0, w+0.05, abs(fract(lines)-0.5)-0.38+0.0);
+        float soft = exp(-pow(abs(fract(lines)-0.5)*5.0,2.0));
+        float band = smoothstep(0.35,0.7,f); // lines fade in on the crests
+        vec3 base = vec3(0.037,0.029,0.022);
+        vec3 gold = mix(vec3(0.62,0.45,0.18), vec3(1.0,0.86,0.5), smoothstep(0.4,0.8,f));
+        vec3 col = base + vec3(0.07,0.045,0.02)*smoothstep(0.2,0.9,f);
+        col += gold*(soft*0.10 + fil*0.10)*band;
+        // slow travelling glint along the lines
+        float glint = pow(max(0.0,sin(f*40.0 - uTime*0.9)),24.0)*soft;
+        col += vec3(1.0,0.9,0.6)*glint*0.35*band;
+        // cool indigo bloom, top-right
+        col += vec3(0.09,0.07,0.22)*smoothstep(0.9,0.0,distance(uv,vec2(0.92,0.95)))*0.8;
+        col *= 0.8 + 0.3*smoothstep(1.0,0.1,distance(uv,vec2(0.5)));
+        col += (hash(gl_FragCoord.xy+uTime)-0.5)/255.0;
+        gl_FragColor = vec4(col,1.0);
+      }
+    `,
+    depthWrite:false,
+    depthTest:false,
+  });
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(1,1), bgMat);
+  bg.renderOrder = -1;
+  bg.frustumCulled = false;
+  bgGroup.add(bg);
+
+  /* ---- Interaction state ---- */
+  const mouse = new THREE.Vector2(0,0);
+  const mouseTarget = new THREE.Vector2(0,0);
+  addEventListener('pointermove', (e)=>{
+    mouseTarget.x = (e.clientX/innerWidth)*2 - 1;
+    mouseTarget.y = -((e.clientY/innerHeight)*2 - 1);
+  }, {passive:true});
+
+  /* ---- Pause only when the tab is hidden (not when scrolled past the hero,
+     so the background keeps its cursor/parallax effect across the whole page) ---- */
+  let raf = 0;
+  const shouldRun = ()=> !document.hidden;
+  function sync(){
+    if (shouldRun() && !raf){ clock.getDelta(); raf = requestAnimationFrame(frame); }
+    else if (!shouldRun() && raf){ cancelAnimationFrame(raf); raf = 0; }
+  }
+  document.addEventListener('visibilitychange', sync);
+
+  /* ---- Resize ---- */
+  addEventListener('resize', ()=>{
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false);
+    bgUniforms.uRes.value.set(innerWidth, innerHeight);
+  });
+
+  /* ---- Render loop (delta-time, so pausing never makes motion jump) ---- */
+  const clock = new THREE.Clock(false);
+  clock.start();
+  let t = 0;
+  function frame(){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    t += dt;
+    // frame-rate-independent pointer smoothing
+    mouse.lerp(mouseTarget, 1 - Math.pow(1 - 0.08, dt * 60));
+    bgUniforms.uTime.value = t;
+    bgUniforms.uMouse.value.copy(mouse);
+    renderer.render(scene, camera);
+  }
+  sync();
+}
+</script>
+
+<script>
+/* ---- Flashdie D20 — 20-sided icosahedron, animation only ----
+   Renders the die with a continuous idle spin. No mouse/pointer detection
+   here, so it never competes with the Three.js background for the cursor. */
+(function () {
+  const canvas = document.getElementById('d20Canvas');
+  if (!canvas || !canvas.getContext) return;
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width, height = canvas.height;
+
+  const t = (1 + Math.sqrt(5)) / 2;
+  const rawVertices = [
+    [-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0],
+    [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
+    [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]
+  ];
+  const vertices = rawVertices.map(v => {
+    const len = Math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+    return [v[0]/len, v[1]/len, v[2]/len];
+  });
+  const faces = [
+    [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+    [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+    [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+    [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+  ];
+  const standardNumbers = [20,2,14,4,13,8,10,19,12,16,11,7,17,3,15,6,9,18,5,1];
+
+  // Gold theme tuned to the site's dark/gold palette
+  const grad = [[244,217,139],[214,178,92],[169,132,58],[74,55,24]];
+  const vein = [244,217,139], edge = [244,217,139], text = [18,13,7];
+
+  let currentRotX = 0.5, currentRotY = -0.5;
+  const scale = 150;
+
+  function rotatePoint(x, y, z, ax, ay) {
+    let y1 = y*Math.cos(ax) - z*Math.sin(ax);
+    let z1 = y*Math.sin(ax) + z*Math.cos(ax);
+    let x2 = x*Math.cos(ay) + z1*Math.sin(ay);
+    let z2 = -x*Math.sin(ay) + z1*Math.cos(ay);
+    return [x2, y1, z2];
+  }
+  function shade(arr, light) {
+    const f = 0.2 + 0.8*light;
+    return `${Math.floor(arr[0]*f)}, ${Math.floor(arr[1]*f)}, ${Math.floor(arr[2]*f)}`;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const projected = [];
+    for (let i = 0; i < faces.length; i++) {
+      const f = faces[i];
+      const v0 = rotatePoint(...vertices[f[0]], currentRotX, currentRotY);
+      const v1 = rotatePoint(...vertices[f[1]], currentRotX, currentRotY);
+      const v2 = rotatePoint(...vertices[f[2]], currentRotX, currentRotY);
+      const vec1 = [v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]];
+      const vec2 = [v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]];
+      const normalZ = vec1[0]*vec2[1] - vec1[1]*vec2[0];
+      if (normalZ > 0) {
+        const cx = (v0[0]+v1[0]+v2[0])/3, cy = (v0[1]+v1[1]+v2[1])/3, cz = (v0[2]+v1[2]+v2[2])/3;
+        projected.push({ p0:v0, p1:v1, p2:v2, cx, cy, cz, normalZ, num: standardNumbers[i] });
+      }
+    }
+    projected.sort((a,b) => a.cz - b.cz);
+
+    for (const face of projected) {
+      const px0 = width/2 + face.p0[0]*scale, py0 = height/2 + face.p0[1]*scale;
+      const px1 = width/2 + face.p1[0]*scale, py1 = height/2 + face.p1[1]*scale;
+      const px2 = width/2 + face.p2[0]*scale, py2 = height/2 + face.p2[1]*scale;
+      const light = Math.max(0, face.normalZ);
+
+      ctx.beginPath();
+      ctx.moveTo(px0, py0); ctx.lineTo(px1, py1); ctx.lineTo(px2, py2); ctx.closePath();
+
+      const g = ctx.createLinearGradient(px0, py0, px2, py2);
+      g.addColorStop(0, `rgb(${shade(grad[0], light)})`);
+      g.addColorStop(0.4, `rgb(${shade(grad[1], light)})`);
+      g.addColorStop(0.7, `rgb(${shade(grad[2], light)})`);
+      g.addColorStop(1, `rgb(${shade(grad[3], light)})`);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      // Subtle vein
+      ctx.save();
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(px0, py0);
+      ctx.quadraticCurveTo(width/2 + face.cx*scale, height/2 + face.cy*scale, px1, py1);
+      ctx.strokeStyle = `rgba(${vein[0]},${vein[1]},${vein[2]},${0.16*light})`;
+      ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px1, py1);
+      ctx.bezierCurveTo(px0, py2, px2, py0, px2, py2);
+      ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+
+      // Crisp inlay edge
+      ctx.beginPath();
+      ctx.moveTo(px0, py0); ctx.lineTo(px1, py1); ctx.lineTo(px2, py2); ctx.closePath();
+      ctx.strokeStyle = `rgba(${edge[0]},${edge[1]},${edge[2]},${0.55 + light*0.45})`;
+      ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.stroke();
+
+      // Number
+      const fontSize = 34 * Math.max(0.32, face.normalZ);
+      ctx.fillStyle = `rgba(${text[0]},${text[1]},${text[2]},${0.4 + light*0.6})`;
+      ctx.shadowColor = 'rgba(255,225,150,0.5)';
+      ctx.shadowBlur = 6 * light;
+      ctx.font = `700 ${fontSize}px 'Segoe UI', system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(face.num, width/2 + face.cx*scale, height/2 + face.cy*scale);
+      ctx.shadowColor = 'transparent';
+    }
+  }
+
+  let inView = true;
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) inView = en.isIntersecting;
+  }, { threshold: 0 });
+  io.observe(canvas.parentElement);
+
+  function animate() {
+    if (inView) { currentRotX += 0.004; currentRotY += 0.006; draw(); }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
