@@ -42,17 +42,23 @@
   #gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
   /* Static fallback poster (shown if WebGL fails or reduced motion) */
   #poster{position:fixed;inset:0;z-index:0;display:none;background:
-      radial-gradient(120% 80% at 20% 10%, rgba(214,178,92,.22), transparent 60%),
-      radial-gradient(120% 80% at 90% 30%, rgba(244,217,139,.16), transparent 60%),
-      radial-gradient(120% 90% at 50% 100%, rgba(169,132,58,.14), transparent 60%),
-      #0a0806;}
+      radial-gradient(120% 80% at 20% 10%, rgba(200,20,28,.22), transparent 60%),
+      radial-gradient(120% 80% at 90% 30%, rgba(255,40,36,.16), transparent 60%),
+      radial-gradient(120% 90% at 50% 100%, rgba(130,6,14,.14), transparent 60%),
+      #050202;}
   #poster::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");opacity:.18;mix-blend-mode:overlay;pointer-events:none}
   body.no-gl #poster{display:block}
   body.no-gl #gl{display:none}
 
+  /* Background color picker */
+  .bg-pick{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,8,6,.82);font-size:13px;color:var(--muted)}
+  .bg-pick select{font:inherit;color:var(--ink);background:var(--bg-2);border:1px solid var(--line);border-radius:999px;padding:5px 8px;cursor:pointer;color-scheme:dark}
+  body.no-gl .bg-pick{display:none}
+
   /* Grain overlay */
-  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.6s steps(5) infinite;will-change:background-position}
-  @keyframes grain{0%{background-position:0 0}25%{background-position:-40px 30px}50%{background-position:30px -20px}75%{background-position:-20px -40px}100%{background-position:40px 40px}}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.14;mix-blend-mode:overlay;overflow:hidden}
+  .grain::before{content:"";position:absolute;inset:-48px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.6s steps(5) infinite;will-change:transform}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-40px,30px)}50%{transform:translate(30px,-20px)}75%{transform:translate(-20px,-40px)}100%{transform:translate(40px,40px)}}
 
   /* Custom cursor */
   .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:60;border-radius:50%;transform:translate(-50%,-50%);will-change:transform}
@@ -68,7 +74,7 @@
   .hero p.lede,.section-sub,.spot .txt p{text-wrap:pretty}
   :focus-visible{outline:2px solid var(--gold-2);outline-offset:3px;border-radius:6px}
   .btn:active,.nav-cta:active{transform:scale(.98)}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain{animation:none}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain::before{animation:none}}
 
   /* Layout */
   main{position:relative;z-index:2}
@@ -282,7 +288,7 @@
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce){
-    .grain,.kicker .dot,.scroll-hint .line{animation:none !important}
+    .grain::before,.kicker .dot,.scroll-hint .line{animation:none !important}
     .reveal{opacity:1 !important;transform:none !important;transition:none !important}
     .card,.btn,.work-row,.nav-cta,.email-pill,.cursor-ring,.face{transition:none !important}
   }
@@ -293,12 +299,25 @@
     section{padding:10vh 0}
     .notes-card{padding:30px 24px}
   }
+  /* Text accents follow the background color (gold uses the :root values) */
+  :root{--gold:#ff4d45;--gold-2:#ff9a8a;--gold-3:#d9232b}
+  :root[data-bg="gold"]{--gold:#d6b25c;--gold-2:#f4d98b;--gold-3:#a9843a}
+  :root[data-bg="emerald"]{--gold:#4fd39a;--gold-2:#baffda;--gold-3:#249a6a}
+  :root[data-bg="sapphire"]{--gold:#6ea8ff;--gold-2:#cfe3ff;--gold-3:#4574d6}
+  :root[data-bg="ruby"]{--gold:#ff6f78;--gold-2:#ffc2bd;--gold-3:#cf3346}
+  :root[data-bg="amethyst"]{--gold:#b88cff;--gold-2:#e8d6ff;--gold-3:#8454d0}
+  :root[data-bg="silver"]{--gold:#c3c9d4;--gold-2:#f4f7fc;--gold-3:#8b93a3}
+  h1.headline{text-shadow:0 2px 6px rgba(0,0,0,.7),0 0 32px rgba(0,0,0,.8)}
+  h1.headline .grad{display:inline-block;padding-bottom:.2em;margin-bottom:-.2em;text-shadow:none;background:linear-gradient(100deg,var(--gold-3),var(--gold) 25%,var(--gold-2) 50%,var(--gold) 75%,var(--gold-3)) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:flow 12s steps(180) infinite}
+  @keyframes flow{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){h1.headline .grad{animation:none}}
 </style>
 </head>
 <body>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div id="poster" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
+  <label class="bg-pick">Background <select id="bgColor"><option value="crimson">Red &amp; black</option><option value="gold">Gold</option><option value="emerald">Emerald</option><option value="sapphire">Sapphire</option><option value="ruby">Ruby</option><option value="amethyst">Amethyst</option><option value="silver">Silver</option></select></label>
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
 
@@ -325,7 +344,7 @@
       <div class="wrap">
         <img class="hero-emblem reveal in" src="JL1.png" alt="The JodyLabs emblem — gold-foil Jodylabs script" width="186" height="186" />
         <div class="kicker reveal in d1"><span class="dot"></span> JodyLabs · Interactive R&amp;D · Pikeville, KY</div>
-        <h1 class="headline reveal in d1">The lab where<br/><span class="grad">Jody builds things.</span></h1>
+        <h1 class="headline reveal in d1">I build<br/><span class="grad">fuggin everything.</span></h1>
         <p class="lede reveal in d2"><b>Jody Jones</b> — game designer at Boom Button, <code>passghost</code> online, 30 years in software. Orbiq, watch faces, and a drawer full of weird little games. This is where it all lives.</p>
         <div class="hero-actions reveal in d3">
           <a class="btn primary" href="https://orbiq.surge.sh" target="_blank" rel="noopener" data-magnetic>Try Orbiq — it's free <span class="arrow" aria-hidden="true">↗</span></a>
@@ -615,30 +634,171 @@
         <a href="mailto:pass6host@gmail.com">Email</a>
       </div>
     </div>
-    <div class="wrap colophon">Built with vanilla WebGL + Three.js · No framework · Ships a static fallback · © 2026 JodyLabs</div>
+    <div class="wrap colophon">Built with vanilla WebGL · No framework · Ships a static fallback · © 2026 JodyLabs</div>
   </footer>
 
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
-</script>
-<script type="module">
-/* ============================================================
-   JodyLabs — 3D hero + shader background (gold-foil palette)
-   - Iridescent geometric hero (icosahedron) with a custom GLSL
-     iridescence shader, tilts with the pointer, spins slowly.
-   - Full-screen background: fluid iridescent noise + grain,
-     cursor-reactive.
-   - Pauses when the hero is off-screen; caps DPR at 2.
-   - Falls back to a static poster on WebGL failure or reduced motion.
-   ============================================================ */
+<script>
+/* ---- Background: liquid-gold filament field (raw WebGL, no library) ----
+   Pass 1: the expensive noise field, at half resolution, into a texture.
+   Pass 2: the cheap gold lines, glint and bloom, at 1x CSS resolution.
+   30fps when idle, full rate (up to 60) while the pointer is moving. */
+(function(){
+  const FIELD_SCALE = 0.5, OUT_SCALE = 1;   // tuning knobs
+  const fallback = () => document.body.classList.add('no-gl');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fallback();
+  const canvas = document.getElementById('gl');
+  const gl = canvas.getContext('webgl', {alpha:false, antialias:false, depth:false, stencil:false});
+  if (!gl) return fallback();
 
+  const VS = 'attribute vec2 a; varying vec2 vUv; void main(){ vUv=a*0.5+0.5; gl_Position=vec4(a,0.,1.); }';
+  const HEAD = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec2 vUv;
+    uniform float uTime;
+    float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+  `;
+  const FIELD = HEAD + `
+    uniform vec2 uMouse;
+    uniform float uAspect;
+    float noise(vec2 p){
+      vec2 i=floor(p), f=fract(p);
+      float a=hash(i), b=hash(i+vec2(1,0)), c=hash(i+vec2(0,1)), d=hash(i+vec2(1,1));
+      vec2 u=f*f*(3.0-2.0*f);
+      return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
+    }
+    float fbm(vec2 p){ float v=0.0,a=0.5; mat2 r=mat2(0.8,-0.6,0.6,0.8); for(int i=0;i<4;i++){ v+=a*noise(p); p=r*p*2.03+7.1; a*=0.5; } return v; }
+    void main(){
+      vec2 p = (vUv-0.5)*vec2(uAspect,1.0)*1.6;
+      float t = uTime*0.06;
+      vec2 d = p - uMouse*vec2(uAspect,1.0)*0.8;
+      float r = length(d);
+      p += normalize(d+1e-4)*0.22*exp(-r*2.2)*sin(r*9.0-uTime*1.6);
+      vec2 q = vec2(fbm(p+vec2(0.0,t)), fbm(p+vec2(5.2,-t*0.8)));
+      float f = fbm(p*1.2 + 2.4*q + vec2(t*0.5,0.0));
+      // 16-bit pack into two 8-bit channels (survives linear filtering)
+      gl_FragColor = vec4(floor(f*255.0)/255.0, fract(f*255.0), 0.0, 1.0);
+    }
+  `;
+  const SHADE = HEAD + `
+    uniform sampler2D uField;
+    uniform vec3 uC[6]; // base, tint, line low, line high, glint, bloom
+    void main(){
+      vec2 uv = vUv;
+      vec2 s = texture2D(uField, uv).rg;
+      float f = s.r + s.g/255.0;
+      float c = abs(fract(f*14.0)-0.5);
+      float fil = 1.0 - smoothstep(0.0, 0.08, c-0.38);
+      float soft = exp(-c*c*25.0);
+      float band = smoothstep(0.35,0.7,f);
+      vec3 gold = mix(uC[2], uC[3], smoothstep(0.4,0.8,f));
+      vec3 col = uC[0] + uC[1]*smoothstep(0.2,0.9,f);
+      col += gold*(soft*0.10 + fil*0.10)*band;
+      float glint = pow(max(0.0,sin(f*40.0 - uTime*0.9)),24.0)*soft;
+      col += uC[4]*glint*0.35*band;
+      col += uC[5]*smoothstep(0.9,0.0,distance(uv,vec2(0.92,0.95)))*0.8;
+      col *= 0.8 + 0.3*smoothstep(1.0,0.1,distance(uv,vec2(0.5)));
+      col += (hash(gl_FragCoord.xy+uTime)-0.5)/255.0;
+      gl_FragColor = vec4(col,1.0);
+    }
+  `;
+
+  // base, tint, line low, line high, glint, bloom (RGB 0-1)
+  const PALETTES = {
+    crimson: [.010,.004,.005, .040,.002,.004, .48,.01,.02, 1,.10,.08,  1,.42,.34, .13,0,.015],
+    gold:    [.037,.029,.022, .07,.045,.02, .62,.45,.18, 1,.86,.5,  1,.9,.6,   .09,.07,.22],
+    emerald: [.018,.033,.026, .015,.065,.04, .08,.48,.30, .50,1,.74, .75,1,.86, .03,.14,.18],
+    sapphire:[.019,.026,.042, .015,.035,.085, .14,.33,.68, .55,.80,1, .80,.92,1, .14,.05,.24],
+    ruby:    [.038,.019,.021, .08,.018,.022, .60,.10,.14, 1,.48,.44, 1,.76,.70, .20,.04,.14],
+    amethyst:[.030,.022,.040, .055,.025,.08, .42,.22,.66, .86,.66,1, .95,.85,1, .04,.09,.24],
+    silver:  [.028,.029,.032, .045,.048,.055, .40,.43,.48, .90,.93,.98, 1,1,1, .06,.08,.14]
+  };
+  const pick = document.getElementById('bgColor');
+  let saved; try { saved = localStorage.getItem('jl-bg2'); } catch(e){}
+  if (Object.hasOwn(PALETTES, saved)) pick.value = saved;
+  let colors = new Float32Array(PALETTES[pick.value]), uC;
+
+  let field, shade, tex, fbo, fw, fh, uT, uM, uA, uT2;
+  function program(fs){
+    const p = gl.createProgram();
+    [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]].forEach(([type,src])=>{
+      const s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); gl.attachShader(p,s);
+    });
+    gl.bindAttribLocation(p,0,'a'); gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  }
+  function init(){
+    field = program(FIELD); shade = program(SHADE);
+    if (!field || !shade) return false;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],
+     [gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]
+      .forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
+    fbo = gl.createFramebuffer();
+    uT = gl.getUniformLocation(field,'uTime'); uM = gl.getUniformLocation(field,'uMouse');
+    uA = gl.getUniformLocation(field,'uAspect'); uT2 = gl.getUniformLocation(shade,'uTime');
+    uC = gl.getUniformLocation(shade,'uC');
+    resize();
+    return true;
+  }
+  function resize(){
+    const w = Math.round(innerWidth*OUT_SCALE), h = Math.round(innerHeight*OUT_SCALE);
+    canvas.width = w; canvas.height = h;
+    fw = Math.max(1, Math.round(innerWidth*FIELD_SCALE)); fh = Math.max(1, Math.round(innerHeight*FIELD_SCALE));
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,fw,fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  }
+
+  let mx=0, my=0, tx=0, ty=0, t=0, last=0, moved=-1e9, raf=0;
+  addEventListener('pointermove', e=>{
+    tx = e.clientX/innerWidth*2-1; ty = 1-e.clientY/innerHeight*2; moved = performance.now();
+  }, {passive:true});
+  function draw(){
+    gl.useProgram(field); gl.bindFramebuffer(gl.FRAMEBUFFER,fbo); gl.viewport(0,0,fw,fh);
+    gl.uniform1f(uT,t); gl.uniform2f(uM,mx,my); gl.uniform1f(uA,innerWidth/innerHeight);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.useProgram(shade); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,canvas.width,canvas.height);
+    gl.uniform1f(uT2,t); gl.uniform3fv(uC,colors);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    const fps = now - moved < 1000 ? 60 : 30;
+    if (now - last < 1000/fps - 3) return;
+    const dt = Math.min((now-last)/1000, 0.05); last = now; t += dt;
+    const k = 1 - Math.pow(0.92, dt*60);
+    mx += (tx-mx)*k; my += (ty-my)*k;
+    draw();
+  }
+
+  if (!init()) return fallback();
+  document.documentElement.dataset.bg = pick.value;
+  pick.addEventListener('change', ()=>{
+    colors = new Float32Array(PALETTES[pick.value]);
+    document.documentElement.dataset.bg = pick.value;
+    try { localStorage.setItem('jl-bg2', pick.value); } catch(e){}
+    if (!gl.isContextLost()) draw();
+  });
+  raf = requestAnimationFrame(frame);
+  addEventListener('resize', ()=>{ if (!gl.isContextLost()){ resize(); draw(); } });
+  canvas.addEventListener('webglcontextlost', e=>{ e.preventDefault(); cancelAnimationFrame(raf); fallback(); });
+  canvas.addEventListener('webglcontextrestored', ()=>{
+    if (init()){ document.body.classList.remove('no-gl'); raf = requestAnimationFrame(frame); }
+  });
+})();
+</script>
+
+<script type="module">
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-
-function enableFallback(msg){
-  document.body.classList.add('no-gl');
-  console.info('[JodyLabs] 3D disabled:', msg);
-}
 
 /* Custom cursor (fine pointers only) */
 const dot = document.querySelector('.cursor-dot');
@@ -686,143 +846,6 @@ if (!isCoarse && !prefersReduced){
   document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
 }
 
-/* ============================================================
-   Three.js scene
-   ============================================================ */
-let booted = false;
-try {
-  const THREE = await import('three');
-  if (prefersReduced){ enableFallback('prefers-reduced-motion'); }
-  else { bootScene(THREE); booted = true; }
-} catch (err){
-  console.warn('[JodyLabs] three.js import failed', err);
-  enableFallback('import failed');
-}
-
-function bootScene(THREE){
-  const canvas = document.getElementById('gl');
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isCoarse ? 1.5 : 2));
-  renderer.setSize(innerWidth, innerHeight, false);
-  renderer.setClearColor(0x0a0806, 1);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 100);
-  camera.position.set(0, 0, 6);
-
-  /* Lights (for any standard materials) */
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-  /* ---- Background: liquid-gold filament field ---- */
-  const bgGroup = new THREE.Group();
-  scene.add(bgGroup);
-  const bgUniforms = {
-    uTime:{value:0},
-    uMouse:{value:new THREE.Vector2(0,0)},
-    uRes:{value:new THREE.Vector2(innerWidth, innerHeight)},
-  };
-  const bgMat = new THREE.ShaderMaterial({
-    uniforms: bgUniforms,
-    vertexShader:/* glsl */`
-      varying vec2 vUv;
-      void main(){ vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }
-    `,
-    fragmentShader:/* glsl */`
-      varying vec2 vUv;
-      uniform float uTime;
-      uniform vec2 uMouse;
-      uniform vec2 uRes;
-      float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-      float noise(vec2 p){
-        vec2 i=floor(p), f=fract(p);
-        float a=hash(i), b=hash(i+vec2(1,0)), c=hash(i+vec2(0,1)), d=hash(i+vec2(1,1));
-        vec2 u=f*f*(3.0-2.0*f);
-        return mix(mix(a,b,u.x), mix(c,d,u.x), u.y);
-      }
-      float fbm(vec2 p){ float v=0.0,a=0.5; mat2 r=mat2(0.8,-0.6,0.6,0.8); for(int i=0;i<4;i++){ v+=a*noise(p); p=r*p*2.03+7.1; a*=0.5; } return v; }
-      float field(vec2 p, float t){
-        vec2 q = vec2(fbm(p+vec2(0.0,t)), fbm(p+vec2(5.2,-t*0.8)));
-        return fbm(p*1.2 + 2.4*q + vec2(t*0.5,0.0));
-      }
-      void main(){
-        vec2 uv = vUv;
-        vec2 p = (uv-0.5)*vec2(uRes.x/uRes.y,1.0)*1.6;
-        float t = uTime*0.06;
-        // Pointer pushes the liquid like a finger through oil.
-        vec2 m = uMouse*vec2(uRes.x/uRes.y,1.0)*0.8;
-        vec2 d = p - m;
-        float r = length(d);
-        p += normalize(d+1e-4)*0.22*exp(-r*2.2)*sin(r*9.0-uTime*1.6);
-        float f = field(p,t);
-        // Liquid-metal filaments: glowing iso-lines of the flow field.
-        float lines = f*14.0;
-        float w = 0.03;
-        float fil = 1.0 - smoothstep(0.0, w+0.05, abs(fract(lines)-0.5)-0.38+0.0);
-        float soft = exp(-pow(abs(fract(lines)-0.5)*5.0,2.0));
-        float band = smoothstep(0.35,0.7,f); // lines fade in on the crests
-        vec3 base = vec3(0.037,0.029,0.022);
-        vec3 gold = mix(vec3(0.62,0.45,0.18), vec3(1.0,0.86,0.5), smoothstep(0.4,0.8,f));
-        vec3 col = base + vec3(0.07,0.045,0.02)*smoothstep(0.2,0.9,f);
-        col += gold*(soft*0.10 + fil*0.10)*band;
-        // slow travelling glint along the lines
-        float glint = pow(max(0.0,sin(f*40.0 - uTime*0.9)),24.0)*soft;
-        col += vec3(1.0,0.9,0.6)*glint*0.35*band;
-        // cool indigo bloom, top-right
-        col += vec3(0.09,0.07,0.22)*smoothstep(0.9,0.0,distance(uv,vec2(0.92,0.95)))*0.8;
-        col *= 0.8 + 0.3*smoothstep(1.0,0.1,distance(uv,vec2(0.5)));
-        col += (hash(gl_FragCoord.xy+uTime)-0.5)/255.0;
-        gl_FragColor = vec4(col,1.0);
-      }
-    `,
-    depthWrite:false,
-    depthTest:false,
-  });
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(1,1), bgMat);
-  bg.renderOrder = -1;
-  bg.frustumCulled = false;
-  bgGroup.add(bg);
-
-  /* ---- Interaction state ---- */
-  const mouse = new THREE.Vector2(0,0);
-  const mouseTarget = new THREE.Vector2(0,0);
-  addEventListener('pointermove', (e)=>{
-    mouseTarget.x = (e.clientX/innerWidth)*2 - 1;
-    mouseTarget.y = -((e.clientY/innerHeight)*2 - 1);
-  }, {passive:true});
-
-  /* ---- Pause only when the tab is hidden (not when scrolled past the hero,
-     so the background keeps its cursor/parallax effect across the whole page) ---- */
-  let raf = 0;
-  const shouldRun = ()=> !document.hidden;
-  function sync(){
-    if (shouldRun() && !raf){ clock.getDelta(); raf = requestAnimationFrame(frame); }
-    else if (!shouldRun() && raf){ cancelAnimationFrame(raf); raf = 0; }
-  }
-  document.addEventListener('visibilitychange', sync);
-
-  /* ---- Resize ---- */
-  addEventListener('resize', ()=>{
-    camera.aspect = innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight, false);
-    bgUniforms.uRes.value.set(innerWidth, innerHeight);
-  });
-
-  /* ---- Render loop (delta-time, so pausing never makes motion jump) ---- */
-  const clock = new THREE.Clock(false);
-  clock.start();
-  let t = 0;
-  function frame(){
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    t += dt;
-    // frame-rate-independent pointer smoothing
-    mouse.lerp(mouseTarget, 1 - Math.pow(1 - 0.08, dt * 60));
-    bgUniforms.uTime.value = t;
-    bgUniforms.uMouse.value.copy(mouse);
-    renderer.render(scene, camera);
-  }
-  sync();
-}
 </script>
 
 <script>
