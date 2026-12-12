@@ -278,6 +278,16 @@
   .email-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-family:var(--font-mono);font-size:14px;color:var(--ink);cursor:pointer;transition:background .25s,border-color .25s}
   .email-pill:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
 
+  /* ── SECTION HEADINGS ── */
+  .section-title{font-family:"Cinzel",serif;font-size:clamp(28px,4vw,40px);font-weight:600;text-align:center;margin-bottom:8px}
+  .section-sub{text-align:center;color:var(--muted);margin-bottom:40px;font-size:15px}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:900px;margin:0 auto}
+  .project-card{display:block;padding:32px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;color:inherit;transition:all .3s ease}
+  .project-card:hover{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 8px 24px rgba(214,178,92,.15)}
+  .project-icon{font-size:48px;margin-bottom:16px}
+  .project-card h3{font-family:"Cinzel",serif;font-size:20px;font-weight:600;margin-bottom:8px;color:var(--gold)}
+  .project-card p{color:var(--muted);font-size:14px;line-height:1.6}
+
   /* Footer */
   footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:40px 0 56px;margin-top:8vh;background:linear-gradient(180deg,transparent,rgba(0,0,0,.32))}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
@@ -332,6 +342,7 @@
       <a href="#pinball">Pinball</a>
       <a href="#flashdie">Flashdie</a>
       <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -567,6 +578,26 @@
             <span class="name">Flashdie <span class="tag">D20</span></span>
             <span class="cat">3D D20 roller — 24 skins, spin &amp; freeze</span>
             <span class="go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE PROJECTS -->
+    <section id="projects" class="section reveal">
+      <div class="wrap">
+        <h2 class="section-title">Active Projects</h2>
+        <p class="section-sub">Current work in progress</p>
+        <div class="projects-grid">
+          <a href="new_site/Playground/playground.html" class="project-card">
+            <div class="project-icon">🎮</div>
+            <h3>Playground</h3>
+            <p>Interactive 3D room and experiments</p>
+          </a>
+          <a href="new_site/index.html" class="project-card">
+            <div class="project-icon">🔮</div>
+            <h3>Orbiq</h3>
+            <p>Procedural world exploration</p>
           </a>
         </div>
       </div>
