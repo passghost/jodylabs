@@ -1,0 +1,25 @@
+# Junk
+__pycache__/
+*.pyc
+*.tar.gz
+*.zip
+
+# Python scripts (not part of the site)
+gsc_api.py
+gsc_simple.py
+submit_sitemap.py
+
+# Old project folders (removed from tracking)
+BackBGone/
+Dia1/
+EmoteViper/
+Home/
+IGGM/
+Iconbackslap/
+OldWebsite/
+TankNutz/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
