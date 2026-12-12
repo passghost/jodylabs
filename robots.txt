@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://passghost.github.io/jodylabs/sitemap.xml
