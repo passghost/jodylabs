@@ -115,8 +115,8 @@
   .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 
   /* Nav */
-  .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);background:linear-gradient(180deg,rgba(10,8,6,.6),rgba(10,8,6,.15));border-bottom:1px solid var(--line)}
-  .brand{display:flex;align-items:center;gap:11px;font-weight:600;letter-spacing:.02em}
+  .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:18px 32px;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);background:linear-gradient(180deg,rgba(10,8,6,.85),rgba(10,8,6,.25));border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.02em;font-size:15px}
   /* JodyLabs emblem — gold-foil "Jodylabs" on a black square.
      It's a square mark, so present it as a crisp square (not a cropped
      circle) and let the black tile blend into the page. */
@@ -125,13 +125,14 @@
   .hero-emblem{width:min(196px,40vw);aspect-ratio:1;margin:0 auto 30px;display:block;position:relative;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(214,178,92,.12),0 0 28px rgba(214,178,92,.22)}
   .hero-emblem::after{content:"";position:absolute;inset:-16%;border-radius:22px;background:radial-gradient(circle,rgba(214,178,92,.22),transparent 60%);z-index:-1;filter:blur(8px)}
   .foot .emblem{width:24px;height:24px}
-  .nav-links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
-  .nav-links a{position:relative;padding:6px 2px;transition:color .2s}
+  .nav-links{display:flex;gap:20px;font-size:13.5px;color:var(--muted)}
+  .nav-links a{position:relative;padding:8px 4px;transition:color .2s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
   .nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
   .nav-links a:hover::after{transform:scaleX(1)}
-  .nav-cta{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
-  .nav-cta:hover{background:var(--card-2);border-color:rgba(214,178,92,.4)}
+  .nav-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(214,178,92,.3);background:rgba(214,178,92,.08);font-size:14px;font-weight:500;color:var(--gold);cursor:pointer;transition:all .2s var(--ease)}
+  .nav-cta:hover{background:rgba(214,178,92,.15);border-color:var(--gold);transform:translateY(-1px)}
+  @media (max-width:960px){.nav-links{gap:16px;font-size:12.5px}}
   @media (max-width:760px){.nav-links{display:none}}
 
   /* Hero */
@@ -378,8 +379,6 @@
       <a href="#pinball">Pinball</a>
       <a href="#flashdie">Flashdie</a>
       <a href="#work">Work</a>
-      <a href="#projects">Projects</a>
-      <a href="#projects">Playground</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
