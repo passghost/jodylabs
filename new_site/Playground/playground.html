@@ -44,10 +44,10 @@ box-shadow:inset 0 1px 0 #6b7882,inset 0 0 0 1px #000,0 14px 34px #000c,0 0 24px
 </style></head><body>
 <section id="hero">
 <canvas id="cb"></canvas><canvas id="cs"></canvas><canvas id="c"></canvas><div id="vig"></div>
-<nav><b>JODYLABS</b><a href="#signal">SIGNAL</a><a href="#wires">WIRES</a><a href="#archive">ARCHIVE</a><a href="#contact">CONTACT</a><a class="go" href="#enter">ENTER</a></nav>
+<nav><b>JODYLABS</b><a class="go" href="#enter">ENTER</a></nav>
 <div class="pod plate" id="p0"><i>SPECIMEN 001 · RESEARCH</i><h1>JODYLABS</h1></div>
-<div class="copy"><p>Every cable ends somewhere. Follow the signal into the skull — specimen 001 is still plugged in, and the lab is still listening.</p><a class="btn" href="Playground/jodylabs-room(1).html">PLAYGROUND</a><a class="btn o" href="#log">READ THE LOG</a></div>
-<div class="pod" id="p1"><i>LAB CLOCK</i><b id="v1">--:--:--</b><small id="s1"></small></div>
+<div class="copy"><p>Every cable ends somewhere. Follow the signal into the skull — specimen 001 is still plugged in, and the lab is still listening.</p></div>
+<a class="pod" id="p1" href="Jack'sRoulette.html" target="_blank" rel="noopener" style="text-decoration:none;cursor:pointer;"><i>LAB CLOCK</i><b style="font-size:clamp(18px,1.8vw,28px);">JACK'S ROULETTE</b><small>click to play</small></a>
 <div class="pod" id="p2"><i>NEURAL THROUGHPUT</i><b id="v2">0.00 GB/s</b><div class="bar"><s id="b2"></s></div><small>8 channels · 0 dropped</small></div>
 <div class="pod" id="p3"><i>SPECIMENS LOGGED</i><b id="v3">1,284</b><small id="s3">+12 in the last minute</small></div>
 <div class="pod" id="p4"><i>LAB UPLINK</i><b id="v4">98 ms</b><svg id="sp" width="150" height="34" viewBox="0 0 150 34"><polyline id="pl" fill="none" stroke="#ff3b4e" stroke-width="1.8" points=""/></svg></div>
@@ -209,7 +209,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const
 requestAnimationFrame(frame);
 const D=['SUN','MON','TUE','WED','THU','FRI','SAT'],Mo=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 let hist=Array.from({length:30},()=>90+Math.random()*20),nodes=1284;
-function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');$('v1').textContent=z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds());$('s1').textContent=D[d.getDay()]+' · '+z(d.getDate())+' '+Mo[d.getMonth()]+' '+d.getFullYear();
+function tick(){const d=new Date(),z=n=>String(n).padStart(2,'0');
  const tp=3.2+Math.random()*3;$('v2').textContent=tp.toFixed(2)+' GB/s';$('b2').style.width=Math.round(tp/6.4*100)+'%';
  nodes+=Math.round((Math.random()-.4)*6);$('v3').textContent=nodes.toLocaleString('en-US');
  hist.push(80+Math.random()*45);hist.shift();$('v4').textContent=Math.round(hist[29])+' ms';$('pl').setAttribute('points',hist.map((v,i)=>(i*5.2).toFixed(1)+','+(34-(v-70)/60*30).toFixed(1)).join(' '));}
