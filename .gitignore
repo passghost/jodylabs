@@ -1,25 +1,39 @@
-# Junk
-__pycache__/
-*.pyc
-*.tar.gz
-*.zip
+# Ignore the hitcounter git repository
+hitcounter/
 
-# Python scripts (not part of the site)
-gsc_api.py
-gsc_simple.py
-submit_sitemap.py
-
-# Old project folders (removed from tracking)
-BackBGone/
-Dia1/
-EmoteViper/
-Home/
-IGGM/
-Iconbackslap/
-OldWebsite/
-TankNutz/
-
-# OS files
+# Ignore common files
 .DS_Store
 Thumbs.db
-desktop.ini
+*.log
+node_modules/
+.env
+
+# Ignore temporary files
+*.tmp
+*.temp
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# CRITICAL: Ignore all root-level website files (they belong in new_site/)
+# Only allow these in root:
+# - .git/
+# - .github/
+# - new_site/
+# - Archive directories (OldWebsite/, Dia1/, etc.)
+# - .gitignore
+# - DO-NOT-PUT-FILES-HERE.md
+#
+# Ignore any HTML/JS/CSS/image files in root that aren't in new_site/
+/*.html
+/*.js
+/*.css
+/*.png
+/*.jpg
+/*.jpeg
+/*.gif
+/*.webp
+/*.wav
+/*.mp3
+/*.svg
