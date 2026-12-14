@@ -37,3 +37,7 @@ __pycache__/
 /*.wav
 /*.mp3
 /*.svg
+
+# Exclude files with secrets (keep in archive but don't commit)
+OldWebsite/gsc_api.py
+OldWebsite/gsc_simple.py
