@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BattleTits2 Music Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        .test { margin: 20px 0; padding: 15px; background: #333; border-radius: 5px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        .status { margin: 10px 0; padding: 10px; background: #444; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>BattleTits2 Music Test</h1>
+    
+    <div class="test">
+        <h2>Test Music Loading</h2>
+        <button id="testBtn">Test Music</button>
+        <div id="status" class="status">Click the button to test music loading</div>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let musicSource = null;
+        let musicGain = null;
+        let audioBuffers = {};
+
+        async function testMusic() {
+            const status = document.getElementById('status');
+            status.textContent = 'Loading music...';
+            
+            try {
+                // Create audio context
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Resume audio context (required for user interaction)
+                await audioContext.resume();
+                status.textContent = 'Audio context resumed. Fetching music file...';
+                
+                // Fetch the music file
+                const response = await fetch('BattleTits2/musicexciting.flac');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const arrayBuffer = await response.arrayBuffer();
+                status.textContent = 'Decoding audio...';
+                
+                // Decode the audio
+                const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                audioBuffers['music'] = audioBuffer;
+                status.textContent = 'Audio decoded successfully! Playing...';
+                
+                // Play the music
+                musicSource = audioContext.createBufferSource();
+                musicSource.buffer = audioBuffer;
+                musicSource.loop = true;
+                
+                musicGain = audioContext.createGain();
+                musicGain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                
+                musicSource.connect(musicGain);
+                musicGain.connect(audioContext.destination);
+                musicSource.start();
+                
+                status.textContent = '✅ Music is playing! Check your speakers.';
+                
+                // Stop after 5 seconds for testing
+                setTimeout(() => {
+                    if (musicSource) {
+                        musicSource.stop();
+                        status.textContent = '✅ Music test completed successfully!';
+                    }
+                }, 5000);
+                
+            } catch (error) {
+                status.textContent = `❌ Error: ${error.message}`;
+                console.error('Music test error:', error);
+            }
+        }
+
+        document.getElementById('testBtn').addEventListener('click', testMusic);
+    </script>
+</body>
+</html>
