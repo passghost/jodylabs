@@ -545,10 +545,7 @@ function say(s){
     break; // Play just the first matching word to avoid overlap
    }
   }
-  if(!playedAny){
-   // Fall back to speechSynthesis only for missing files (safety net)
-   console.warn('Voice file missing for:', s, '- falling back to synthetic voice');
-   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.pitch=.1;u.rate=1.3;speechSynthesis.speak(u)}catch(e){}
+  catch(e){}
   }
  }
 }
