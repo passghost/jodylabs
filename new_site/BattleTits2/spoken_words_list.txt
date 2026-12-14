@@ -1,0 +1,162 @@
+================================================================================
+COMPLETE LIST OF ALL SPOKEN WORDS/PHRASES IN BATTLETITS2
+================================================================================
+
+Total unique spoken words/phrases: 61
+
+================================================================================
+CATEGORIZED BREAKDOWN
+================================================================================
+
+1. RANKS (combo milestones, triggered every 8 kills): 7 words
+    1. BLOODY
+    2. SAVAGE
+    3. BRUTAL
+    4. CARNAGE
+    5. MASSACRE
+    6. UNHOLY
+    7. GODLIKE
+
+2. SLAM ANNOUNCEMENTS (power-up activations): 3 words
+    1. ENRAGED
+    2. GOD MODE
+    3. NUKE
+
+3. BOSS TAUNTS (speak() calls): 3 words
+    1. FASTER
+    2. I ADD 
+    3. I CHOOSE 
+
+4. GAME OVER MESSAGES (end() calls): 2 words
+    1. OUT OF TIME
+    2. YOU ARE MEAT
+
+5. MODS (game modifiers): 12 words
+    1. PITCH BLACK
+    2. BLACK ICE
+    3. CLOSING WALLS
+    4. FRENZY
+    5. RICOCHET
+    6. METEOR RAIN
+    7. DEATH LASERS
+    8. HELL WIND
+    9. GIANTS
+   10. SWARM
+   11. VOLATILE CORPSES
+   12. VERTIGO
+
+6. COMPOUND NAME GENERATORS (any() word lists):
+
+   List 1 (8 words):
+      1. SKULL
+      2. GORE
+      3. DOOM
+      4. BILE
+      5. BONE
+      6. RAGE
+      7. PAIN
+      8. ROT
+
+   List 2 (8 words):
+      1. PIT
+      2. CARNIVAL
+      3. FURNACE
+      4. HARVEST
+      5. RIOT
+      6. CHAPEL
+      7. BLENDER
+      8. PARADE
+
+   List 3 (7 words):
+      1. ring
+      2. sides
+      3. wall
+      4. corners
+      5. spiral
+      6. rain
+      7. cluster
+
+   List 4 (2 words):
+      1. HAVE SOME FRIENDS
+      2. MORE MEAT FOR YOU
+
+   List 5 (2 words):
+      1. A GIFT. DANCE FOR ME
+      2. DO NOT BORE ME
+
+   List 6 (4 words):
+      1. SPLAT!
+      2. POP!
+      3. SQUELCH!
+      4. FRONT ROW!
+
+   List 7 (3 words):
+      1. THE CROWD LOVES IT
+      2. FRESH SEATS AVAILABLE
+      3. THEY PAID FOR THIS
+
+================================================================================
+ALPHABETICAL LIST OF ALL SPOKEN WORDS
+================================================================================
+
+   1. A GIFT. DANCE FOR ME
+   2. BILE
+   3. BLACK ICE
+   4. BLENDER
+   5. BLOODY
+   6. BONE
+   7. BRUTAL
+   8. CARNAGE
+   9. CARNIVAL
+  10. CHAPEL
+  11. CLOSING WALLS
+  12. DEATH LASERS
+  13. DO NOT BORE ME
+  14. DOOM
+  15. ENRAGED
+  16. FASTER
+  17. FRENZY
+  18. FRESH SEATS AVAILABLE
+  19. FRONT ROW!
+  20. FURNACE
+  21. GIANTS
+  22. GOD MODE
+  23. GODLIKE
+  24. GORE
+  25. HARVEST
+  26. HAVE SOME FRIENDS
+  27. HELL WIND
+  28. I ADD 
+  29. I CHOOSE 
+  30. MASSACRE
+  31. METEOR RAIN
+  32. MORE MEAT FOR YOU
+  33. NUKE
+  34. OUT OF TIME
+  35. PAIN
+  36. PARADE
+  37. PIT
+  38. PITCH BLACK
+  39. POP!
+  40. RAGE
+  41. RICOCHET
+  42. RIOT
+  43. ROT
+  44. SAVAGE
+  45. SKULL
+  46. SPLAT!
+  47. SQUELCH!
+  48. SWARM
+  49. THE CROWD LOVES IT
+  50. THEY PAID FOR THIS
+  51. UNHOLY
+  52. VERTIGO
+  53. VOLATILE CORPSES
+  54. YOU ARE MEAT
+  55. cluster
+  56. corners
+  57. rain
+  58. ring
+  59. sides
+  60. spiral
+  61. wall
