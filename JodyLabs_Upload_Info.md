@@ -1,4 +1,33 @@
-# JodyLabs Website Project - Upload & Workflow Information
+# JodyLabs Website Project — Upload Rules (Updated 2026-12-22)
+
+## ⚠️ GOLDEN RULE ⚠️
+**The repo contains ONLY the `new_site/` folder.** Period. Nothing else ships.
+
+- Repo: `***@github.com:passghost.github.io/jodylabs.git`
+- Live URL: https://passghost.github.io/jodylabs/
+- Serving source: `new_site/` (via GitHub Pages workflow)
+
+## Current Reality (December 22, 2026)
+The repo was purged of ALL historical junk that leaked in during earlier bad pushes:
+- ❌ REMOVED from tracking: `Dia1/`, `EmoteViper/`, `Home/`, `IGGM/`, `Iconbackslap/`, `TankNutz/`, `OldWebsite/`, root-level `BattleTits2/`, root-level `RigRage/`, `Images/`, root-level wav/mp3/html/media files
+- ✅ KEPT in tracking: `new_site/` content, `.github/workflows/pages.yml`, `.gitignore`, `CRITICAL_UPLOAD_RULE.md`, `DO-NOT-PUT-FILES-HERE.md`, `JodyLabs_Upload_Info.md`
+
+The workflow file (`pages.yml`) was already correct: it uploads **only** `path: new_site` to GitHub Pages. No changes needed there.
+
+## Safe Push Procedure (always follow this)
+```bash
+cd '/c/Users/passg/Desktop/JodyLabsWebsite'
+git add new_site/          # ONLY ever stage new_site content
+git status --short | head  # sanity check what's staged
+git commit -m "describe change"
+git push
+```
+
+## Why the repeated messes happened
+Earlier commits dragged the whole directory root into the repo. GitHub Pages historically served from root. The workflow has since been fixed to filter to `new_site/` only, and today the leaky root files were untracked permanently. As long as staging sticks to `git add new_site/`, the live site stays exactly equal to `new_site/`.
+
+## History / older context
+Older notes lived in `JodyLabs_Upload_Info.md` (now superseded by this file). Surge.sh was abandoned for this repo; it's pure GitHub Pages now. FFswag remains separate (deploys to christmasicieesetjodylabs.surge.sh — unrelated repo).
 
 ## Project Overview
 - **Project Path**: C:\Users\passg\Desktop\JodyLabsWebsite
